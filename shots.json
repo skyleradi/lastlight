@@ -1,0 +1,6 @@
+[
+  { "name": "1-play.jpg", "query": "?shot=play" },
+  { "name": "2-rules.jpg", "query": "?shot=rules" },
+  { "name": "3-refusal.jpg", "query": "?shot=reject" },
+  { "name": "4-cleared.jpg", "query": "?shot=clear" }
+]
