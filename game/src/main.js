@@ -44,15 +44,16 @@ function lightWord(word) {
   if (bad) return { ok: false, message: bad.message, kind: 'bad' };
 
   const gain = rules.reward(run, word);
-  const { burned } = rules.commit(run, word, gain);
+  const { burned, seconds } = rules.commit(run, word, gain);
   comet.addWord(word, gain);
   comet.flare(1);
   audio.light(word.length);
 
-  let note = `${word.toUpperCase()} LIT · +${gain} · ${burned.length} LETTER${burned.length === 1 ? '' : 'S'} BURNED`;
+  let note = `${word.toUpperCase()} LIT · +${gain} · +${seconds}s · ${burned.length} LETTER${burned.length === 1 ? '' : 'S'} BURNED`;
   if (rules.isDeadEnd(run)) {
     const price = rules.relight(run);
-    note += ` · DEAD LETTER — RELIT, ${price.cost} SECONDS BURNED`;
+    const back = price.back.map((ch) => ch.toUpperCase()).join(' ');
+    note += ` · DEAD LETTER — RELIT ${back || 'NONE'}, ${price.cost}s BURNED`;
     audio.burn();
   }
   typed = '';
@@ -116,9 +117,9 @@ function submit() {
   beginStage(stageIndex);
 }
 
-/** Type a letter. Above eight letters the word is simply not taken: the lexicon holds none longer. */
+/** Type a letter. Above seven letters the word is simply not taken: the lexicon holds none longer. */
 function typeLetter(letter) {
-  if (phase !== 'play' || typed.length >= 8) return;
+  if (phase !== 'play' || typed.length >= 7) return;
   audio.arm();
   typed += letter;
   hud.setTiles(typed, run);
@@ -128,6 +129,27 @@ function backspace() {
   if (phase !== 'play' || !typed) return;
   typed = typed.slice(0, -1);
   hud.setTiles(typed, run);
+}
+
+/**
+ * The hint: a word the run can take right now, chosen so the chain survives it. Words whose last
+ * letter has the fewest ways onward are passed over, and a longer word wins a tie, because the hint
+ * should teach the twist — spend letters where the chain can still breathe — not just end a turn.
+ */
+function hintPick(run, fits) {
+  let best = fits[0];
+  let bestScore = -Infinity;
+  for (const word of fits.slice(0, 500)) {
+    const tail = word[word.length - 1];
+    let onward = 0;
+    for (const next of wordsStartingWith(tail)) {
+      if (next.length >= run.stage.minLen && !run.used.has(next) && rules.allUnburned(run, next)) onward += 1;
+    }
+    // A word that dead-ends is only worth taking when nothing else is left.
+    const score = Math.min(onward, 30) * 10 + word.length * 2;
+    if (score > bestScore) { bestScore = score; best = word; }
+  }
+  return best;
 }
 
 /** H spends one of the three hints on a word the run can actually take right now. */
@@ -145,7 +167,7 @@ function useHint() {
     hud.setFeedback(`NO WORD LEFT THAT STARTS WITH ${(run.required ?? '').toUpperCase()}`, 'bad');
     return;
   }
-  const pick = fits[0];  // the lexicon is ordered by how common a word is, so the first fit reads best
+  const pick = hintPick(run, fits);
   run.hints -= 1;
   typed = pick;
   audio.hint();

@@ -98,18 +98,18 @@ export function createComet(scene) {
   const plaques = [];
   let flash = 0;
 
-  /** Where plaque `i` hangs: back along the tail in a slow spiral, so the chain recedes into the dark. */
+  /** Where plaque `i` hangs: back along the tail, each one clear of the last, so the words stay legible. */
   function anchor(i) {
     const t = i + 1;
     return new THREE.Vector3(
-      0.9 + t * 1.22 + Math.cos(t * 0.7) * 0.16,
-      -0.1 - t * 0.52 + Math.sin(t * 0.9) * 0.12,
-      -1.5 - t * 0.62,
+      1.15 + t * 1.62,
+      -0.18 - t * 0.40 + Math.sin(t * 0.8) * 0.1,
+      -1.8 - t * 0.34,
     );
   }
 
   function addWord(word, gain) {
-    const size = Math.max(1.05, 2.05 - plaques.length * 0.07);
+    const size = Math.max(1.28, 1.72 - plaques.length * 0.03);
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(size, size * (PLAQUE_H / PLAQUE_W)),
       new THREE.MeshBasicMaterial({ map: plaqueTexture(word, gain), transparent: true, depthWrite: false, toneMapped: false }),

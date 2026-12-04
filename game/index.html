@@ -34,6 +34,13 @@
   #chainProg { margin-top: 9px; display: flex; align-items: baseline; gap: 7px; }
   #chainProg b { font-size: 26px; line-height: 1; color: var(--ice); }
   #chainProg span { font-size: 11px; color: var(--dim); }
+  /* the live reward: score, the streak riding it, and the stage's best */
+  #scoreRow { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+  #scoreRow div { display: flex; flex-direction: column; gap: 1px; }
+  #scoreRow b { font-size: 19px; line-height: 1.05; color: #fff; }
+  #scoreRow i { font-style: normal; font-size: 13px; line-height: 1.1; color: var(--dim); }
+  #scoreRow #streakValue { font-size: 19px; line-height: 1.05; }
+  #scoreRow #streakValue.hot { color: var(--ember); }
   #timerTrack { margin-top: 9px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.09); overflow: hidden; }
   #timerFill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--ice), #4f9dff); transition: width 0.25s linear; }
   #timerFill.warn { background: linear-gradient(90deg, #ffb057, #ff6b6b); }
@@ -59,8 +66,8 @@
   #nextLabel { margin-top: 4px; font-size: 10px; letter-spacing: 0.18em; color: var(--dim); }
 
   /* left: the chain of words already lit */
-  #chainBox { position: absolute; left: 22px; top: 214px; width: 268px; padding: 10px 12px; }
-  #chainList { margin-top: 7px; display: flex; flex-direction: column; gap: 3px; max-height: 232px; overflow: hidden; }
+  #chainBox { position: absolute; left: 22px; top: 262px; width: 268px; padding: 10px 12px; }
+  #chainList { margin-top: 7px; display: flex; flex-direction: column; gap: 3px; max-height: 186px; overflow: hidden; }
   #chainList div { display: flex; justify-content: space-between; font-size: 12px; }
   #chainList div span:first-child { letter-spacing: 0.16em; color: #cfe0ff; }
   #chainList div span:last-child { color: var(--dim); font-size: 11px; }
@@ -154,6 +161,11 @@
     <div id="stageName">STAGE 1 · FIRST LIGHT</div>
     <div id="stageLine">5 words · 3 letters or more</div>
     <div id="chainProg"><b id="chainCount">0</b><span id="chainGoal">of 5 words lit</span></div>
+    <div id="scoreRow">
+      <div><span class="label">Score</span><b id="scoreValue" class="num">0</b></div>
+      <div><span class="label">Streak</span><i id="streakValue">—</i></div>
+      <div><span class="label">Best</span><i id="bestValue" class="num">—</i></div>
+    </div>
     <div id="timerTrack"><div id="timerFill"></div></div>
     <div id="timerLine"><span>SOLAR WIND</span><span id="timeLeft">90s</span></div>
   </div>

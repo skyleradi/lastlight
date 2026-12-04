@@ -21,11 +21,14 @@ export function applyShot(api, name) {
   api.world.shiftView(base === 'rules' || base === 'clear' || base === 'over' ? 0.15 : 0);
 
   if (base === 'rules') {
+    // Clear the first stage for real, so the stage grid shows a record the game actually wrote.
+    api.beginStage(0, { quiet: true });
+    seed(api, ['but', 'type', 'end', 'did', 'dog']);
     api.beginStage(2, { quiet: true });
     seed(api, ['free', 'even', 'night']);
     api.phase = 'rules';
     hud.showRules(2);
-    hud.caption('HOW TO PLAY · THE TWIST · THE CONTROLS', 'THE WHOLE GAME EXPLAINS ITSELF ON ONE SCREEN');
+    hud.caption('HOW TO PLAY · THE TWIST · THE CONTROLS', 'FIVE STAGES, EACH PAYING MORE — YOUR RECORD SITS UNDER EACH ONE');
     return;
   }
 
@@ -47,6 +50,16 @@ export function applyShot(api, name) {
     if (refused.ok) throw new Error('the refusal stage stopped refusing');
     hud.setFeedback(`${REFUSED.toUpperCase()} — ${refused.message}`, 'bad');
     hud.caption('A REFUSAL SAYS EXACTLY WHICH LETTER IS ASH', 'NO PENALTY BEYOND THE SECONDS YOU SPENT');
+    return;
+  }
+
+  if (base === 'late') {
+    // The last stage: five letters or more, a long streak, and a chain that has already spent the alphabet.
+    api.beginStage(4, { quiet: true });
+    seed(api, ['avenue', 'excel', 'logos']);
+    api.typed = 'spirit';
+    hud.renderRun(api.run, api.typed);
+    hud.caption('STAGE 5 · LAST LIGHT · FIVE LETTERS OR MORE', 'LONG WORDS PAY MORE SECONDS — AND THE ALPHABET CANNOT REFILL');
     return;
   }
 

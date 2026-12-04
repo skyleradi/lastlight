@@ -4,6 +4,7 @@
 import { lettersLeft } from './rules.js';
 import { STAGES } from './stages.js';
 import { WORD_COUNT } from './dictionary.js';
+import * as store from './store.js';
 
 const el = (id) => document.getElementById(id);
 
@@ -25,6 +26,16 @@ function buildAlphabet() {
 
 export function initHud() {
   buildAlphabet();
+}
+
+/** The live reward: the score, the streak riding it, and the best this stage has ever paid. */
+export function setScore(run) {
+  el('scoreValue').textContent = run.score.toLocaleString('en-US');
+  const streak = el('streakValue');
+  streak.textContent = run.streak >= 2 ? `×${run.streak}` : '—';
+  streak.classList.toggle('hot', run.streak >= 3);
+  const best = store.stageRecord(run.stage.id).best;
+  el('bestValue').textContent = best ? best.toLocaleString('en-US') : '—';
 }
 
 /** The stage panel: name, its rule line, progress, and the clock. */
@@ -121,7 +132,7 @@ export function setTiles(typed, run) {
     box.appendChild(tile);
     tileCount += 1;
   }
-  if (typed.length < 8) {
+  if (typed.length < 7) {
     const caret = document.createElement('i');
     caret.className = 'ghost';
     caret.textContent = '|';
@@ -145,6 +156,7 @@ export function setHints(run) {
 /** Redraw everything that depends on the run. */
 export function renderRun(run, typed) {
   setStage(run);
+  setScore(run);
   setTimer(run);
   setAlphabet(run);
   setNext(run);
@@ -164,6 +176,7 @@ export function hideSheet() {
 
 /** The how-to-play sheet: the rules, the twist, the controls and the five stages, all on one screen. */
 export function showRules(stageIndex = 0) {
+  const records = store.allRecords();
   card().innerHTML = `
     <h1>LAST<em>LIGHT</em></h1>
     <div class="tag">SPELL WORDS · BURN LETTERS · KEEP THE COMET ALIVE</div>
@@ -180,10 +193,10 @@ export function showRules(stageIndex = 0) {
         lit because the next word has to start on it.</span></div>
       <div><b>Length</b><span>Each stage sets a floor: three letters out in the belt, five at the end.</span></div>
       <div><b>Dead letter</b><span>If no word can start on the last letter the comet <em>relights</em>:
-        you may start anywhere, and the clock pays for it.</span></div>
+        you may start anywhere, three letters come back, and the clock pays for it.</span></div>
       <div><b>Solar wind</b><span>The clock never stops. A word buys seconds back; a long one buys more.</span></div>
-      <div><b>Lexicon</b><span>${WORD_COUNT.toLocaleString('en-US')} common English words, three to
-        seven letters. A hint names one that fits.</span></div>
+      <div><b>Reward</b><span>A streak of words no shorter than the last multiplies the score.
+        ${WORD_COUNT.toLocaleString('en-US')} words are in the lexicon.</span></div>
     </div>
 
     <h2>Controls</h2>
@@ -196,8 +209,13 @@ export function showRules(stageIndex = 0) {
     </div>
 
     <h2>Five stages</h2>
-    <p class="stageline">${STAGES.map((s) => `<em>${s.name.toUpperCase()}</em>`).join('<i>→</i>')}
-      <span>${STAGES[0].seconds}–${STAGES[STAGES.length - 1].seconds} seconds each</span></p>
+    <div id="stageGrid">${STAGES.map((s, i) => {
+      const rec = records[s.id];
+      return `<div class="${i === stageIndex ? 'now' : ''}"><b>${i + 1}</b><span>${s.name.toUpperCase()}</span>
+        <i>${s.goal} words · ${s.minLen}+ letters</i>
+        <i>${rec ? `${'★'.repeat(rec.stars)} ${rec.best}` : 'not played yet'}</i></div>`;
+    }).join('')}</div>
+    <p class="stageline"><span>Each stage pays more, and a word buys seconds back: ${STAGES[0].bonus} plus one for every letter past the floor.</span></p>
 
     <div id="pressKey">PRESS <b>ENTER</b> TO LIGHT THE FIRST WORD</div>
   `;
@@ -206,11 +224,13 @@ export function showRules(stageIndex = 0) {
 
 /** The stage-cleared sheet: stars, the score, and what is next. */
 export function showCleared(run, starCount, isLast) {
+  const best = store.stageRecord(run.stage.id).best;
   card().innerHTML = `
     <h1>STAGE ${run.stage.id} <em>CLEARED</em></h1>
     <div class="tag">${run.stage.name.toUpperCase()} · ${run.chain.length} WORDS IN THE TAIL</div>
     <div id="stars">${'★'.repeat(starCount)}${'☆'.repeat(3 - starCount)}</div>
     <div id="scoreLine">SCORE <b>${run.score.toLocaleString('en-US')}</b>
+      &nbsp;·&nbsp; BEST ${Math.max(best, run.score).toLocaleString('en-US')}
       &nbsp;·&nbsp; LETTERS LEFT ${lettersLeft(run)} &nbsp;·&nbsp; RELIGHTS ${run.relights}</div>
     <h2>Your tail</h2>
     <p>${run.chain.map((c) => c.word.toUpperCase()).join(' → ')}</p>
@@ -223,10 +243,12 @@ export function showCleared(run, starCount, isLast) {
 
 /** The run-over sheet. */
 export function showOver(run, reason) {
+  const best = store.stageRecord(run.stage.id).best;
   card().innerHTML = `
     <h1>THE COMET <em>WENT DARK</em></h1>
     <div class="tag">${reason}</div>
     <div id="scoreLine">SCORE <b>${run.score.toLocaleString('en-US')}</b>
+      &nbsp;·&nbsp; BEST ${Math.max(best, run.score).toLocaleString('en-US')}
       &nbsp;·&nbsp; ${run.chain.length} WORDS &nbsp;·&nbsp; LETTERS LEFT ${lettersLeft(run)}</div>
     <h2>Your tail</h2>
     <p>${run.chain.length ? run.chain.map((c) => c.word.toUpperCase()).join(' → ') : 'Nothing was lit.'}</p>

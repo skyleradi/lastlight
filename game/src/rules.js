@@ -81,17 +81,22 @@ function burnLetters(run, word) {
   return fresh;
 }
 
-/** Light the word: the chain grows by one, its letters burn, the clock gains time. */
+/**
+ * Light the word: the chain grows by one, its letters burn, the clock gains time. A word buys its
+ * stage's bonus and one more second for every letter past the stage's floor, so a long word is
+ * worth both the letters it spends and the seconds it returns.
+ */
 export function commit(run, word, gain) {
   const burned = burnLetters(run, word);
-  run.chain.push({ word, gain, burned });
+  const seconds = run.stage.bonus + Math.max(0, word.length - run.stage.minLen);
+  run.chain.push({ word, gain, burned, seconds });
   run.used.add(word);
   run.score += gain;
   run.streak = word.length >= run.lastLen ? run.streak + 1 : 0;
   run.lastLen = word.length;
   run.required = word[word.length - 1];
-  run.time = Math.min(run.stage.ceiling ?? 99, run.time + run.stage.bonus);
-  return { burned, gain };
+  run.time = Math.min(run.stage.ceiling ?? 99, run.time + seconds);
+  return { burned, gain, seconds };
 }
 
 /**
@@ -107,11 +112,12 @@ export function isDeadEnd(run) {
 
 /**
  * Pay for a relight: the next word may start anywhere, three letters come back out of the ash in the
- * order the lexicon leans on them, and the clock pays eight seconds. The rescue is real — without it a
- * chain can stall with letters still aboard, which is a wall, not a rule.
+ * order the lexicon leans on them, and the clock pays eight seconds — four more for every relight
+ * already spent this stage, so leaning on the rescue is cheap once and dear by the third.
  */
 export function relight(run) {
-  const cost = 10;
+  const cost = 8 + run.relights * 4;
+  const had = run.burned.size;
   run.relights += 1;
   run.required = null;
   run.lastLen = 0;
@@ -119,10 +125,10 @@ export function relight(run) {
   run.time = Math.max(0, run.time - cost);
   const back = [];
   for (const ch of 'etaoinshrdlucmfwypvbgkjqxz') {
-    if (back.length >= 1) break;
+    if (back.length >= 3) break;
     if (run.burned.has(ch)) { run.burned.delete(ch); back.push(ch); }
   }
-  return { cost, back, had: run.burned.size };
+  return { cost, back, had };
 }
 
 /** Is there any word at all the chain could still take? Asked after every light, and when the run ends. */
