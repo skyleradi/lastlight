@@ -29,6 +29,30 @@ function carefulWord(run) {
   return best;
 }
 
+/** The word that burns the most of the alphabet without dead-ending the chain, for the spent stage. */
+function hungryWord(run) {
+  const pool = run.required ? wordsStartingWith(run.required) : WORDS;
+  let best = null;
+  let bestBurn = -1;
+  for (const word of pool) {
+    if (word.length < run.stage.minLen || run.used.has(word) || !rules.allUnburned(run, word)) continue;
+    if (!wordsStartingWith(word[word.length - 1]).length) continue;
+    const burn = new Set([...word].filter((ch) => ch !== word[word.length - 1])).size;
+    if (burn > bestBurn) { bestBurn = burn; best = word; }
+  }
+  return best;
+}
+
+/** A word the run can take right now, left in the input box as the player's next move. */
+function nextLegalWord(run) {
+  const pool = run.required ? wordsStartingWith(run.required) : WORDS;
+  for (const word of pool) {
+    if (word.length < run.stage.minLen || run.used.has(word) || !rules.allUnburned(run, word)) continue;
+    return word;
+  }
+  return '';
+}
+
 /** Close a stage the way a player does — one legal word at a time, through `lightWord`. */
 function playStage(api, index) {
   api.beginStage(index, { quiet: true });
@@ -75,7 +99,9 @@ export function applyShot(api, name) {
     seed(api, ['but', 'type', 'end']);
     api.typed = 'dog';
     hud.renderRun(api.run, api.typed);
-    hud.caption('A ROUND IN PROGRESS · THE TAIL IS THE WORDS YOU LIT', 'NEXT WORD MUST OPEN WITH D · EVERY LETTER YOU USE TURNS TO ASH');
+    const lastGain = api.run.chain[api.run.chain.length - 1].gain;
+    hud.caption(`WORD LIT · +${lastGain} · ${rules.lettersLeft(api.run)} LETTERS LEFT`,
+      `NEXT WORD OPENS WITH ${(api.run.required || 'ANY').toUpperCase()} · EVERY LETTER YOU SPELL IS ASH`);
     return;
   }
 
@@ -92,14 +118,22 @@ export function applyShot(api, name) {
   }
 
   if (base === 'late') {
-    // The last stage: five letters or more, a long streak, the alphabet nearly spent and the wind
-    // already at the glass — the moment the twist bites.
+    // The last stage: the alphabet nearly spent and the wind already at the glass — the moment the
+    // twist bites. The words are played through the rules, each one the hungriest the chain allows,
+    // so the fuel left on screen is fuel the game actually kept.
     api.beginStage(4, { quiet: true });
-    seed(api, ['avenue', 'excel', 'logos', 'shirt']);
-    api.typed = 'tiger';
+    for (let guard = 0; guard < 8 && api.run.chain.length < api.run.stage.goal - 1
+      && rules.lettersLeft(api.run) > 5; guard += 1) {
+      const hungry = hungryWord(api.run);
+      if (!hungry) break;
+      const result = api.lightWord(hungry);
+      if (!result.ok) break;
+    }
+    api.typed = nextLegalWord(api.run);
     api.run.time = 11;
     hud.renderRun(api.run, api.typed);
-    hud.caption('STAGE 5 · LAST LIGHT · THE ALPHABET IS ALMOST SPENT', 'LONG WORDS BUY SECONDS — BUT NO LETTER EVER COMES BACK');
+    hud.caption(`STAGE 5/5 · ${rules.lettersLeft(api.run)} LETTERS LEFT`,
+      'THE ALPHABET IS THE FUEL — NO LETTER EVER COMES BACK');
     return;
   }
 
@@ -108,7 +142,8 @@ export function applyShot(api, name) {
     // numbers are the ones a player would have earned.
     for (let i = 0; i < api.stages.length; i += 1) playStage(api, i);
     comet(api);
-    hud.caption('A FULL RUN · FIVE STAGES CLOSED · THE NUMBER THAT COMPARES', 'STARS COME FROM LETTERS LEFT UNBURNED · ENTER STARTS A NEW RUN');
+    hud.caption(`RUN COMPLETE · ${api.tally.score.toLocaleString('en-US')}`,
+      `FIVE STAGES CLOSED · ${api.tally.stars} OF 15 STARS · ${api.tally.words} WORDS`);
     return;
   }
 

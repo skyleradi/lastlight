@@ -184,16 +184,14 @@
     font-size: 18px; letter-spacing: 0.26em; color: #ffe6c6; }
   .tstart b { color: #fff; }
 
-  /* the caption a still carries: a footer bar, so it never sits on top of the game's own text */
-  #caption { position: fixed; left: 0; right: 0; bottom: 0; display: none; padding: 9px 26px 11px;
-    background: linear-gradient(to top, rgba(3,6,14,0.96), rgba(3,6,14,0.62)); border-top: 1px solid var(--line); }
+  /* The caption a still carries: a lower-third, big enough to read in a thumbnail, so a shrunk
+     screenshot still says what state of the run it shows. */
+  #caption { position: fixed; left: 0; right: 0; bottom: 0; display: none; padding: 15px 30px 17px;
+    background: linear-gradient(to top, rgba(3,6,14,0.97), rgba(3,6,14,0.82)); border-top: 2px solid var(--ember); }
   #caption.on { display: block; }
-  #caption b { font-size: 11.5px; letter-spacing: 0.18em; color: #fff; font-weight: 700; }
-  #caption span { display: block; margin-top: 3px; font-size: 10px; letter-spacing: 0.12em; color: var(--dim); }
-  body.shot #typeBox { bottom: 86px; }
-  #caption b { display: block; font-size: 17px; letter-spacing: 0.1em; color: #fff; }
-  #caption span { display: block; margin-top: 3px; font-size: 11.5px; letter-spacing: 0.08em; color: var(--ember); }
-  #caption.on { display: block; }
+  #caption b { display: block; font-size: 38px; line-height: 1.04; letter-spacing: 0.06em; color: #fff; font-weight: 800; }
+  #caption span { display: block; margin-top: 6px; font-size: 17px; letter-spacing: 0.10em; color: var(--ember); }
+  body.shot #typeBox { bottom: 132px; }
 </style>
 </head>
 <body>

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LASTLIGHT — spell words, burn letters, keep the comet alive</title>
+<style>
+  :root {
+    --ink: #eaf2ff;
+    --dim: #8fa3c4;
+    --ash: #4a5670;
+    --ember: #ffb057;
+    --ice: #6ee7ff;
+    --bad: #ff6b6b;
+    --good: #8bffc4;
+    --panel: rgba(10, 16, 30, 0.78);
+    --line: rgba(120, 170, 255, 0.22);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05070f; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .hud { position: fixed; inset: 0; pointer-events: none; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(3px); }
+  .label { font-size: 10px; letter-spacing: 0.16em; color: var(--dim); text-transform: uppercase; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* top left: stage, chain progress, timer */
+  #top { position: absolute; left: 22px; top: 18px; width: 268px; padding: 12px 14px; }
+  #stageName { font-size: 15px; letter-spacing: 0.1em; }
+  #stageLine { margin-top: 3px; font-size: 10.5px; color: var(--dim); }
+  #chainProg { margin-top: 9px; display: flex; align-items: baseline; gap: 7px; }
+  #chainProg b { font-size: 26px; line-height: 1; color: var(--ice); }
+  #chainProg span { font-size: 11px; color: var(--dim); }
+  /* the live reward: score, the streak riding it, and the stage's best */
+  #scoreRow { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+  #scoreRow div { display: flex; flex-direction: column; gap: 1px; }
+  #scoreRow b { font-size: 19px; line-height: 1.05; color: #fff; }
+  #scoreRow i { font-style: normal; font-size: 13px; line-height: 1.1; color: var(--dim); }
+  #scoreRow #streakValue { font-size: 19px; line-height: 1.05; }
+  #scoreRow #streakValue.hot { color: var(--ember); }
+  #timerTrack { margin-top: 9px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.09); overflow: hidden; }
+  #timerFill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--ice), #4f9dff); transition: width 0.25s linear; }
+  #timerFill.warn { background: linear-gradient(90deg, #ffb057, #ff6b6b); }
+  #timerLine { margin-top: 5px; display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); }
+
+  /* top right: alphabet budget */
+  #alphabetBox { position: absolute; right: 22px; top: 18px; width: 262px; padding: 12px 14px; }
+  #alphabet { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-top: 8px; }
+  #alphabet i { font-style: normal; font-size: 11.5px; text-align: center; padding: 4px 0; border-radius: 4px;
+    background: rgba(110, 231, 255, 0.13); border: 1px solid rgba(110, 231, 255, 0.35); color: var(--ice); }
+  #alphabet i.burned { background: rgba(255,107,107,0.05); border-color: rgba(255,107,107,0.22); color: #6d4b4b;
+    text-decoration: line-through; }
+  #alphabet i.next { background: rgba(255, 176, 87, 0.2); border-color: var(--ember); color: #fff2df;
+    box-shadow: 0 0 0 2px rgba(255,176,87,0.25); }
+  #lettersLine { margin-top: 9px; display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); }
+  #lettersLine b { color: var(--ink); font-size: 13px; }
+  #lettersLine b.ash { color: var(--ash); }
+
+  /* centre: the letter the next word must start with */
+  #nextBox { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); text-align: center; }
+  #nextLetter { font-size: 54px; line-height: 1; font-weight: 700; color: var(--ember);
+    text-shadow: 0 0 26px rgba(255,176,87,0.5); }
+  #nextLetter.free { color: var(--ice); text-shadow: 0 0 26px rgba(110,231,255,0.45); font-size: 26px; letter-spacing: 0.14em; }
+  #nextLabel { margin-top: 4px; font-size: 10px; letter-spacing: 0.18em; color: var(--dim); }
+
+  /* left: the chain of words already lit */
+  #chainBox { position: absolute; left: 22px; top: 262px; width: 268px; padding: 10px 12px; }
+  #chainList { margin-top: 7px; display: flex; flex-direction: column; gap: 3px; max-height: 186px; overflow: hidden; }
+  #chainList div { display: flex; justify-content: space-between; font-size: 12px; }
+  #chainList div span:first-child { letter-spacing: 0.16em; color: #cfe0ff; }
+  #chainList div span:last-child { color: var(--dim); font-size: 11px; }
+  #chainList div.fresh span:first-child { color: var(--good); }
+  #chainEmpty { font-size: 11px; color: var(--ash); margin-top: 6px; }
+
+  /* bottom: the word being typed */
+  #typeBox { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: min(760px, 88vw); text-align: center; }
+  #tiles { display: flex; justify-content: center; gap: 6px; min-height: 56px; align-items: center; }
+  #tiles i { font-style: normal; font-size: 26px; line-height: 1; padding: 11px 13px 9px; border-radius: 7px;
+    background: rgba(110,231,255,0.11); border: 1px solid rgba(110,231,255,0.4); color: #fff; }
+  #tiles i.burned { background: rgba(255,107,107,0.14); border-color: rgba(255,107,107,0.6); color: #ffd7d7; }
+  #tiles i.ghost { color: #2f3a52; border-style: dashed; border-color: rgba(120,170,255,0.2); background: transparent; }
+  #feedback { margin-top: 9px; min-height: 19px; font-size: 12.5px; letter-spacing: 0.06em; }
+  #feedback.bad { color: var(--bad); }
+  #feedback.good { color: var(--good); }
+  #feedback.hintline { color: var(--ember); }
+  #hintLine { margin-top: 5px; font-size: 10.5px; color: var(--ash); letter-spacing: 0.08em; }
+
+  /* the sheet: how to play, stage clear, game over */
+  #sheet { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, rgba(6,10,22,0.72), rgba(3,5,12,0.93)); }
+  #sheet.on { display: flex; }
+  /* a sheet that shares the frame with the comet instead of covering it */
+  #sheet.side { justify-content: flex-end; align-items: center; padding: 0 clamp(18px, 3vw, 46px);
+    background: linear-gradient(94deg, rgba(3,5,12,0.02) 0%, rgba(3,5,12,0.2) 36%,
+      rgba(3,5,12,0.84) 58%, rgba(3,5,12,0.95) 100%); }
+  #sheet.side #card { width: min(600px, 47vw); padding: 17px 24px 15px; }
+  #sheet.side #card h1 { font-size: 28px; }
+  #sheet.side #card h2 { margin: 11px 0 4px; }
+  #sheet.side #card .tag { margin-top: 3px; }
+  #sheet.side #card p { font-size: 12.5px; line-height: 1.55; }
+  #sheet.side #card .rulegrid span { font-size: 11.5px; line-height: 1.45; }
+  #sheet.side #pressKey { margin-top: 13px; }
+  #card { width: min(760px, 92vw); max-height: 88vh; overflow: auto; padding: 26px 30px 24px;
+    background: rgba(9, 14, 27, 0.94); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  #card h1 { margin: 0; font-size: 34px; letter-spacing: 0.22em; font-weight: 700; }
+  #card h1 em { font-style: normal; color: var(--ember); }
+  #card .tag { margin-top: 6px; font-size: 11.5px; letter-spacing: 0.1em; color: var(--dim); }
+  #card h2 { font-size: 12px; letter-spacing: 0.2em; color: var(--ice); margin: 20px 0 7px; text-transform: uppercase; }
+  #card p { margin: 0 0 7px; font-size: 13.5px; line-height: 1.62; color: #cbd8ee; }
+  #card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.62; color: #cbd8ee; }
+  #card li { margin-bottom: 4px; }
+  #card b { color: #fff; }
+  .keyrow { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 6px; font-size: 12.5px; color: #cbd8ee; }
+  .keyrow span { display: inline-flex; align-items: center; gap: 7px; }
+  kbd { font-family: inherit; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: rgba(110,231,255,0.12);
+    border: 1px solid rgba(110,231,255,0.4); color: #dff5ff; }
+  .stageline { font-size: 11px !important; letter-spacing: 0.04em; margin-top: 6px !important; }
+  .stageline em { font-style: normal; color: #dfeaff; }
+  .stageline i { font-style: normal; color: #4d6a92; margin: 0 4px; }
+  .stageline span { color: var(--dim); margin-left: 6px; }
+  #stageGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 8px; }
+  #stageGrid div { padding: 7px 7px 8px; border-radius: 7px; border: 1px solid var(--line); background: rgba(110,231,255,0.05); }
+  #stageGrid div.now { border-color: var(--ember); background: rgba(255,176,87,0.1); }
+  #stageGrid b { display: block; font-size: 12px; color: var(--ember); }
+  #stageGrid span { display: block; font-size: 9px; letter-spacing: 0.09em; line-height: 1.35; margin: 2px 0 3px; }
+  #stageGrid i { display: block; font-style: normal; font-size: 9px; color: var(--dim); }
+  /* the run-complete sheet: the same five cells, larger, because this is the run's payoff */
+  #stageGrid.run div { padding: 9px 8px 10px; }
+  #stageGrid.run b { font-size: 12.5px; }
+  #stageGrid.run span { font-size: 10px; margin: 3px 0 4px; }
+  #stageGrid.run i { font-size: 11px; color: var(--ink); }
+  #stageGrid.run i em { font-style: normal; color: var(--ember); letter-spacing: 0.1em; }
+  /* the rules as six small cards, not a wall of list items */
+  .rulegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; }
+  .rulegrid > div { border-left: 2px solid rgba(110,231,255,0.32); padding-left: 9px; }
+  .rulegrid b { display: block; font-size: 10px; letter-spacing: 0.18em; color: var(--ice);
+    text-transform: uppercase; margin-bottom: 2px; }
+  .rulegrid span { display: block; font-size: 12px; line-height: 1.5; color: #c3d3ec; }
+  .rulegrid em { font-style: normal; color: #fff; }
+  #stars { margin-top: 12px; font-size: 30px; letter-spacing: 0.18em; color: var(--ember); }
+  #scoreLine { margin-top: 10px; font-size: 13px; color: #cbd8ee; }
+  #scoreLine b { font-size: 22px; color: #fff; }
+  #pressKey { margin-top: 18px; font-size: 11px; letter-spacing: 0.16em; color: var(--dim); }
+  #pressKey b { color: var(--ember); }
+
+  /* the title screen: the whole game stated in one glance — chain, burn, hold */
+  #title { position: fixed; inset: 0; display: none; place-items: center; text-align: center;
+    pointer-events: none; background: radial-gradient(circle at 50% 30%, rgba(5,7,15,0.42), rgba(5,7,15,0.94) 58%); }
+  #title.on { display: grid; }
+  /* a title screen shows no run: the corner panels and the typing row are the game's, not the cover's */
+  body.titled .hud { display: none; }
+  .twrap { width: min(1000px, 92vw); }
+  .tmark { font-size: 74px; line-height: 1; letter-spacing: 0.2em; font-weight: 700; color: #f4f9ff;
+    text-shadow: 0 0 42px rgba(110,231,255,0.35); }
+  .tmark em { font-style: normal; color: var(--ember); text-shadow: 0 0 42px rgba(255,176,87,0.55); }
+  .tpitch { margin-top: 10px; font-size: 14px; letter-spacing: 0.3em; color: #9fb4d6; }
+
+  /* the twist, drawn: letters burned as they are spent, the last one kept lit to carry the chain */
+  .tchain { margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 15px; }
+  .tchain .word { display: flex; gap: 3px; }
+  .tchain .word i { font-style: normal; font-size: 32px; line-height: 1; padding: 10px 12px 9px; border-radius: 7px;
+    background: rgba(58,30,38,0.85); border: 1px solid rgba(255,107,107,0.5); color: #9a6a6a;
+    text-decoration: line-through; }
+  .tchain .word i.link { background: rgba(255,176,87,0.9); border-color: #ffd9a8; color: #241503;
+    text-decoration: none; box-shadow: 0 0 22px rgba(255,176,87,0.5); font-weight: 700; }
+  .tchain .arrow { font-size: 24px; color: #7f97bb; }
+  .tchain-note { margin-top: 10px; font-size: 13px; letter-spacing: 0.12em; color: #a9bcd8; }
+  .tchain-note b { color: var(--ember); }
+
+  .tsteps { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  .tsteps > div { border-top: 2px solid rgba(110,231,255,0.5); padding: 10px 12px 12px;
+    background: rgba(9,15,28,0.72); border-radius: 0 0 8px 8px; }
+  .tsteps b { display: block; font-size: 13px; letter-spacing: 0.24em; color: var(--ice); margin-bottom: 7px; }
+  .tsteps span { display: block; font-size: 19px; line-height: 1.45; color: #e7eefc; }
+  .tsteps em { font-style: normal; color: #fff; }
+
+  .tkeys { margin-top: 20px; font-size: 12.5px; letter-spacing: 0.16em; color: #94a9c9; }
+  .tstart { margin: 14px auto 0; display: inline-block; padding: 11px 26px 10px; border-radius: 8px;
+    border: 1px solid rgba(255,176,87,0.65); background: rgba(255,176,87,0.12);
+    font-size: 18px; letter-spacing: 0.26em; color: #ffe6c6; }
+  .tstart b { color: #fff; }
+
+  /* The caption a still carries: a lower-third, big enough to read in a thumbnail, so a shrunk
+     screenshot still says what state of the run it shows. */
+  #caption { position: fixed; left: 0; right: 0; bottom: 0; display: none; padding: 15px 30px 17px;
+    background: linear-gradient(to top, rgba(3,6,14,0.97), rgba(3,6,14,0.82)); border-top: 2px solid var(--ember); }
+  #caption.on { display: block; }
+  #caption b { display: block; font-size: 38px; line-height: 1.04; letter-spacing: 0.06em; color: #fff; font-weight: 800; }
+  #caption span { display: block; margin-top: 6px; font-size: 17px; letter-spacing: 0.10em; color: var(--ember); }
+  body.shot #typeBox { bottom: 132px; }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="LASTLIGHT: a comet in deep space, its tail made of the words you spell"></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+
+<div class="hud">
+  <div id="top" class="panel">
+    <div id="stageName">STAGE 1 · FIRST LIGHT</div>
+    <div id="stageLine">5 words · 3 letters or more</div>
+    <div id="chainProg"><b id="chainCount">0</b><span id="chainGoal">of 5 words lit</span></div>
+    <div id="scoreRow">
+      <div><span class="label">Score</span><b id="scoreValue" class="num">0</b></div>
+      <div><span class="label">Streak</span><i id="streakValue">—</i></div>
+      <div><span class="label">Best</span><i id="bestValue" class="num">—</i></div>
+    </div>
+    <div id="timerTrack"><div id="timerFill"></div></div>
+    <div id="timerLine"><span>SOLAR WIND</span><span id="timeLeft">90s</span></div>
+  </div>
+
+  <div id="alphabetBox" class="panel">
+    <div class="label">The alphabet is your fuel</div>
+    <div id="alphabet"></div>
+    <div id="lettersLine"><span>LETTERS LEFT <b id="lettersLeft">26</b></span><span>BURNED <b id="lettersBurned" class="ash">0</b></span></div>
+  </div>
+
+  <div id="nextBox">
+    <div id="nextLetter">—</div>
+    <div id="nextLabel">NEXT WORD STARTS WITH</div>
+  </div>
+
+  <!-- the tail is drawn in the scene itself; the panel that repeated it is gone, so the sky keeps the words -->
+  <div id="typeBox">
+    <div id="tiles"></div>
+    <div id="feedback"></div>
+    <div id="hintLine">TYPE A WORD · ENTER TO LIGHT IT · H FOR A HINT</div>
+  </div>
+</div>
+
+<div id="title">
+  <div class="twrap">
+    <div class="tmark">LAST<em>LIGHT</em></div>
+    <div class="tpitch">ONE COMET · ONE ALPHABET · NO REFILL</div>
+    <div class="tchain">
+      <div class="word"><i>B</i><i>U</i><i class="link">T</i></div>
+      <div class="arrow">→</div>
+      <div class="word"><i>T</i><i>Y</i><i>P</i><i class="link">E</i></div>
+      <div class="arrow">→</div>
+      <div class="word"><i>E</i><i>N</i><i class="link">D</i></div>
+    </div>
+    <div class="tchain-note">EVERY LETTER YOU SPELL TURNS TO <b>ASH</b> — ONLY THE LAST ONE STAYS LIT TO CARRY THE CHAIN</div>
+    <div class="tsteps">
+      <div><b>01 · CHAIN</b><span>The first word is free. Every word after must open with the
+        <em>last letter</em> of the one before it.</span></div>
+      <div><b>02 · BURN</b><span>Every letter you spell burns to ash for good — <em>26 letters is all
+        the fuel there is</em>. A word you cannot afford is a light you cannot carry.</span></div>
+      <div><b>03 · HOLD</b><span>Light every word before the solar wind runs out.
+        <em>Five stages, one run</em>, and the tail never stops growing.</span></div>
+    </div>
+    <div class="tkeys">TYPE A WORD · ENTER TO LIGHT IT · H FOR A HINT · BACKSPACE TO TAKE ONE BACK</div>
+    <div class="tstart">PRESS <b>SPACE</b> TO LIGHT THE FIRST WORD</div>
+  </div>
+</div>
+
+<div id="sheet">
+  <div id="card"></div>
+</div>
+
+<div id="caption"><b></b><span></span></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
