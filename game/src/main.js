@@ -16,8 +16,8 @@ const canvas = document.getElementById('stage');
 const world = createScene(canvas);
 const comet = createComet(world.scene);
 
-/** rules | play | cleared | over — the sheet states are the game's own pause. */
-let phase = 'rules';
+/** title | play | rules | cleared | over — the sheets are the game's own pause. */
+let phase = 'title';
 let stageIndex = 0;
 let run = null;
 let typed = '';
@@ -37,6 +37,7 @@ function beginStage(index, { quiet = false } = {}) {
   world.setHue(run.stage.hue);
   comet.clearTail();
   hud.hideSheet();
+  hud.hideTitle();
   hud.renderRun(run, typed);
   hud.setFeedback(quiet ? '' : 'LIGHT YOUR FIRST WORD — ANY LETTER WILL DO', '');
   phase = 'play';
@@ -123,6 +124,12 @@ function submit() {
   }
   if (phase === 'over') {
     beginStage(stageIndex);
+    return;
+  }
+  // The title screen: space or enter lights the first word of a fresh run.
+  if (phase === 'title') {
+    hud.hideTitle();
+    beginStage(0);
     return;
   }
   // The how-to-play sheet: resume the run it covered, or start the first stage.
@@ -237,8 +244,8 @@ function frame(now) {
 
 hud.initHud();
 beginStage(0, { quiet: true });
-phase = 'rules';
-hud.showRules(0);
+phase = 'title';
+hud.showTitle();
 
 const api = {
   beginStage,

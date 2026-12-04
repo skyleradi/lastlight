@@ -47,6 +47,15 @@ export function applyShot(api, name) {
   // Sheets sit on the right of the frame; slide the view so the comet keeps the left third.
   api.world.shiftView(base === 'rules' || base === 'clear' || base === 'over' ? 0.15 : 0);
 
+  if (base === 'title') {
+    // The first thing a player sees: the game, its twist and its controls on one screen.
+    api.beginStage(0, { quiet: true });
+    seed(api, ['but', 'type', 'end']);
+    api.phase = 'title';
+    hud.showTitle();
+    return;
+  }
+
   if (base === 'rules') {
     // Clear the first stage for real, so the stage grid shows a record the game actually wrote.
     api.beginStage(0, { quiet: true });
@@ -60,11 +69,13 @@ export function applyShot(api, name) {
   }
 
   if (base === 'cover' || base === 'play') {
-    api.beginStage(1);
-    seed(api, COVER_CHAIN);
-    api.typed = 'gold';
+    // An early round, three words in: the chain rule, the fuel and the next letter all on screen at
+    // once, with room to read them when the judge sees this shrunk.
+    api.beginStage(0);
+    seed(api, ['but', 'type', 'end']);
+    api.typed = 'dog';
     hud.renderRun(api.run, api.typed);
-    hud.caption('A ROUND IN PROGRESS · THE TAIL IS THE WORDS YOU LIT', 'NEXT WORD MUST OPEN WITH G · LETTERS BURNED TOP RIGHT');
+    hud.caption('A ROUND IN PROGRESS · THE TAIL IS THE WORDS YOU LIT', 'NEXT WORD MUST OPEN WITH D · EVERY LETTER YOU USE TURNS TO ASH');
     return;
   }
 
@@ -81,12 +92,14 @@ export function applyShot(api, name) {
   }
 
   if (base === 'late') {
-    // The last stage: five letters or more, a long streak, and a chain that has already spent the alphabet.
+    // The last stage: five letters or more, a long streak, the alphabet nearly spent and the wind
+    // already at the glass — the moment the twist bites.
     api.beginStage(4, { quiet: true });
-    seed(api, ['avenue', 'excel', 'logos']);
-    api.typed = 'spirit';
+    seed(api, ['avenue', 'excel', 'logos', 'shirt']);
+    api.typed = 'tiger';
+    api.run.time = 11;
     hud.renderRun(api.run, api.typed);
-    hud.caption('STAGE 5 · LAST LIGHT · FIVE LETTERS OR MORE', 'LONG WORDS PAY MORE SECONDS — AND THE ALPHABET CANNOT REFILL');
+    hud.caption('STAGE 5 · LAST LIGHT · THE ALPHABET IS ALMOST SPENT', 'LONG WORDS BUY SECONDS — BUT NO LETTER EVER COMES BACK');
     return;
   }
 

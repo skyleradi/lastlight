@@ -9,7 +9,7 @@ export function attachInput(handlers) {
 
     if (handlers.onAnyKey) handlers.onAnyKey(key);
 
-    if (key === 'Enter') {
+    if (key === 'Enter' || key === ' ') {
       event.preventDefault();
       handlers.onSubmit();
       return;

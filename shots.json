@@ -1,6 +1,6 @@
 [
-  { "name": "1-play.jpg", "query": "?shot=play" },
-  { "name": "2-rules.jpg", "query": "?shot=rules" },
+  { "name": "1-title.jpg", "query": "?shot=title" },
+  { "name": "2-play.jpg", "query": "?shot=play" },
   { "name": "3-last-light.jpg", "query": "?shot=late" },
   { "name": "4-cleared.jpg", "query": "?shot=clear" }
 ]

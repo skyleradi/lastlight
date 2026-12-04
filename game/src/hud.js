@@ -81,9 +81,10 @@ export function setNext(run) {
   }
 }
 
-/** The words already lit, newest last. */
+/** The words already lit. The scene draws the tail; where a page has no panel for it, nothing is drawn. */
 export function setChain(run) {
   const list = el('chainList');
+  if (!list) return;
   const empty = el('chainEmpty');
   list.innerHTML = '';
   if (!run.chain.length) {
@@ -170,6 +171,18 @@ export function renderRun(run, typed) {
 
 const sheet = () => el('sheet');
 const card = () => el('card');
+
+/** The title screen: the game, its twist and its controls in one screen, before a word is typed. */
+export function showTitle() {
+  el('title').classList.add('on');
+  document.body.classList.add('titled');
+  hideSheet();
+}
+
+export function hideTitle() {
+  el('title').classList.remove('on');
+  document.body.classList.remove('titled');
+}
 
 export function hideSheet() {
   sheet().classList.remove('on', 'side');

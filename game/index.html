@@ -147,6 +147,43 @@
   #pressKey { margin-top: 18px; font-size: 11px; letter-spacing: 0.16em; color: var(--dim); }
   #pressKey b { color: var(--ember); }
 
+  /* the title screen: the whole game stated in one glance — chain, burn, hold */
+  #title { position: fixed; inset: 0; display: none; place-items: center; text-align: center;
+    pointer-events: none; background: radial-gradient(circle at 50% 30%, rgba(5,7,15,0.42), rgba(5,7,15,0.94) 58%); }
+  #title.on { display: grid; }
+  /* a title screen shows no run: the corner panels and the typing row are the game's, not the cover's */
+  body.titled .hud { display: none; }
+  .twrap { width: min(1000px, 92vw); }
+  .tmark { font-size: 74px; line-height: 1; letter-spacing: 0.2em; font-weight: 700; color: #f4f9ff;
+    text-shadow: 0 0 42px rgba(110,231,255,0.35); }
+  .tmark em { font-style: normal; color: var(--ember); text-shadow: 0 0 42px rgba(255,176,87,0.55); }
+  .tpitch { margin-top: 10px; font-size: 14px; letter-spacing: 0.3em; color: #9fb4d6; }
+
+  /* the twist, drawn: letters burned as they are spent, the last one kept lit to carry the chain */
+  .tchain { margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 15px; }
+  .tchain .word { display: flex; gap: 3px; }
+  .tchain .word i { font-style: normal; font-size: 32px; line-height: 1; padding: 10px 12px 9px; border-radius: 7px;
+    background: rgba(58,30,38,0.85); border: 1px solid rgba(255,107,107,0.5); color: #9a6a6a;
+    text-decoration: line-through; }
+  .tchain .word i.link { background: rgba(255,176,87,0.9); border-color: #ffd9a8; color: #241503;
+    text-decoration: none; box-shadow: 0 0 22px rgba(255,176,87,0.5); font-weight: 700; }
+  .tchain .arrow { font-size: 24px; color: #7f97bb; }
+  .tchain-note { margin-top: 10px; font-size: 13px; letter-spacing: 0.12em; color: #a9bcd8; }
+  .tchain-note b { color: var(--ember); }
+
+  .tsteps { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  .tsteps > div { border-top: 2px solid rgba(110,231,255,0.5); padding: 10px 12px 12px;
+    background: rgba(9,15,28,0.72); border-radius: 0 0 8px 8px; }
+  .tsteps b { display: block; font-size: 13px; letter-spacing: 0.24em; color: var(--ice); margin-bottom: 7px; }
+  .tsteps span { display: block; font-size: 19px; line-height: 1.45; color: #e7eefc; }
+  .tsteps em { font-style: normal; color: #fff; }
+
+  .tkeys { margin-top: 20px; font-size: 12.5px; letter-spacing: 0.16em; color: #94a9c9; }
+  .tstart { margin: 14px auto 0; display: inline-block; padding: 11px 26px 10px; border-radius: 8px;
+    border: 1px solid rgba(255,176,87,0.65); background: rgba(255,176,87,0.12);
+    font-size: 18px; letter-spacing: 0.26em; color: #ffe6c6; }
+  .tstart b { color: #fff; }
+
   /* the caption a still carries: a footer bar, so it never sits on top of the game's own text */
   #caption { position: fixed; left: 0; right: 0; bottom: 0; display: none; padding: 9px 26px 11px;
     background: linear-gradient(to top, rgba(3,6,14,0.96), rgba(3,6,14,0.62)); border-top: 1px solid var(--line); }
@@ -188,16 +225,36 @@
     <div id="nextLabel">NEXT WORD STARTS WITH</div>
   </div>
 
-  <div id="chainBox" class="panel">
-    <div class="label">Your tail</div>
-    <div id="chainList"></div>
-    <div id="chainEmpty">No words yet — the comet is dark.</div>
-  </div>
-
+  <!-- the tail is drawn in the scene itself; the panel that repeated it is gone, so the sky keeps the words -->
   <div id="typeBox">
     <div id="tiles"></div>
     <div id="feedback"></div>
     <div id="hintLine">TYPE A WORD · ENTER TO LIGHT IT · H FOR A HINT</div>
+  </div>
+</div>
+
+<div id="title">
+  <div class="twrap">
+    <div class="tmark">LAST<em>LIGHT</em></div>
+    <div class="tpitch">ONE COMET · ONE ALPHABET · NO REFILL</div>
+    <div class="tchain">
+      <div class="word"><i>B</i><i>U</i><i class="link">T</i></div>
+      <div class="arrow">→</div>
+      <div class="word"><i>T</i><i>Y</i><i>P</i><i class="link">E</i></div>
+      <div class="arrow">→</div>
+      <div class="word"><i>E</i><i>N</i><i class="link">D</i></div>
+    </div>
+    <div class="tchain-note">EVERY LETTER YOU SPELL TURNS TO <b>ASH</b> — ONLY THE LAST ONE STAYS LIT TO CARRY THE CHAIN</div>
+    <div class="tsteps">
+      <div><b>01 · CHAIN</b><span>The first word is free. Every word after must open with the
+        <em>last letter</em> of the one before it.</span></div>
+      <div><b>02 · BURN</b><span>Every letter you spell burns to ash for good — <em>26 letters is all
+        the fuel there is</em>. A word you cannot afford is a light you cannot carry.</span></div>
+      <div><b>03 · HOLD</b><span>Light every word before the solar wind runs out.
+        <em>Five stages, one run</em>, and the tail never stops growing.</span></div>
+    </div>
+    <div class="tkeys">TYPE A WORD · ENTER TO LIGHT IT · H FOR A HINT · BACKSPACE TO TAKE ONE BACK</div>
+    <div class="tstart">PRESS <b>SPACE</b> TO LIGHT THE FIRST WORD</div>
   </div>
 </div>
 
