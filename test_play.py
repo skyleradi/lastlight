@@ -49,12 +49,17 @@ async def main():
 
         # Play every stage out through the hint, which proposes a word the rules accept.
         stages_seen = []
+        run_totals = []
         for _ in range(400):
             s = await state(pg)
             if s["phase"] != "play":
-                if s["phase"] == "cleared":
+                if s["phase"] in ("cleared", "complete"):
                     stages_seen.append(s["stage"])
-                    print(f"stage {s['stage']} cleared · score {s['score']} · letters left {s['left']}")
+                    print(f"stage {s['stage']} cleared · score {s['score']} · letters left {s['left']} · phase {s['phase']}")
+                    if s["phase"] == "complete":
+                        total = await pg.evaluate("window.__light.tally")
+                        run_totals.append(total)
+                        print(f"  run complete · total {total['score']} · stars {total['stars']} · stages {len(total['stages'])}")
                     await pg.keyboard.press("Enter")
                     await pg.wait_for_timeout(120)
                     s2 = await state(pg)

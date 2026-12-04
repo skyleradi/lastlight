@@ -2,9 +2,10 @@
 // the same rules, the same HUD, the same comet — and then freezes it, so a still is the game at that
 // moment and not a mock-up of it. The chains are ordinary words that satisfy the chain rule exactly.
 import * as hud from './hud.js';
+import * as rules from './rules.js';
+import { WORDS, wordsStartingWith } from './dictionary.js';
 
 const COVER_CHAIN = ['but', 'type', 'end', 'did', 'dog'];
-const CLEAR_CHAIN = ['but', 'type', 'end', 'did', 'dog', 'gas'];
 const REFUSED = 'dust';
 
 /** Light a list of words through the game's own rules, stopping at the first one it refuses. */
@@ -13,6 +14,32 @@ function seed(api, words) {
     const result = api.lightWord(word);
     if (!result.ok) throw new Error(`staged chain broke at "${word}": ${result.message}`);
   }
+}
+
+/** The word a careful player would take: the one that spends the fewest unburned letters. */
+function carefulWord(run) {
+  const pool = run.required ? wordsStartingWith(run.required) : WORDS;
+  let best = null;
+  let bestBurn = Infinity;
+  for (const word of pool) {
+    if (word.length < run.stage.minLen || run.used.has(word) || !rules.allUnburned(run, word)) continue;
+    const burn = new Set([...word].filter((ch) => ch !== word[word.length - 1])).size;
+    if (burn < bestBurn) { bestBurn = burn; best = word; }
+  }
+  return best;
+}
+
+/** Close a stage the way a player does — one legal word at a time, through `lightWord`. */
+function playStage(api, index) {
+  api.beginStage(index, { quiet: true });
+  for (let guard = 0; guard < 80; guard += 1) {
+    if (api.phase !== 'play') return api.run;
+    const word = carefulWord(api.run);
+    if (!word) throw new Error(`stage ${index + 1} ran out of legal words while staging the run`);
+    const result = api.lightWord(word);
+    if (!result.ok) throw new Error(`staged run broke at "${word}": ${result.message}`);
+  }
+  throw new Error(`stage ${index + 1} never closed while staging the run`);
 }
 
 export function applyShot(api, name) {
@@ -64,10 +91,11 @@ export function applyShot(api, name) {
   }
 
   if (base === 'clear') {
-    api.beginStage(1);
-    seed(api, CLEAR_CHAIN);
+    // The run's payoff: all five stages closed in one sitting, through the rules, so the sheet's
+    // numbers are the ones a player would have earned.
+    for (let i = 0; i < api.stages.length; i += 1) playStage(api, i);
     comet(api);
-    hud.caption('STAGE CLEARED · STARS COME FROM LETTERS LEFT UNBURNED', 'NEXT STAGE ASKS FOR LONGER WORDS');
+    hud.caption('A FULL RUN · FIVE STAGES CLOSED · THE NUMBER THAT COMPARES', 'STARS COME FROM LETTERS LEFT UNBURNED · ENTER STARTS A NEW RUN');
     return;
   }
 

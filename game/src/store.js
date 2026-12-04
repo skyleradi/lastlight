@@ -36,3 +36,17 @@ export function saveStage(id, score, starCount) {
 export function allRecords() {
   return read();
 }
+
+/** The best completed run: all five stages in one sitting, which is the score that actually compares. */
+export function runRecord() {
+  const stored = read().run;
+  return stored && Number.isFinite(stored.best) ? stored : { best: 0, stars: 0 };
+}
+
+/** Keep the best run when a run finishes all five stages. */
+export function saveRun(score, starCount) {
+  const data = read();
+  const previous = data.run ?? { best: 0, stars: 0 };
+  data.run = { best: Math.max(previous.best, score), stars: Math.max(previous.stars, starCount) };
+  write(data);
+}

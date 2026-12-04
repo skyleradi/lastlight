@@ -23,8 +23,12 @@ which stays lit to carry the chain. Each stage sets a floor: three letters, then
 The solar wind never stops. A word buys its stage's seconds back, and a long word buys more. When no
 word can start on the letter you ended with, the comet relights: you may start anywhere, three
 letters come back out of the ash, and the clock pays eight seconds — four more for each relight
-already spent. A streak of words no shorter than the last multiplies the score, stars come from the
-letters still unburned when a stage closes, and each stage keeps its best.
+already spent. A streak of words no shorter than the last multiplies the score, and stars come from
+the letters still unburned when a stage closes.
+
+Five stages are one run. Each stage asks for a longer chain and pays more, and the five stages' scores
+and stars add up to one run total, which the last sheet shows and the browser remembers as your best.
+Close the fifth and the run is over; a new one starts from First Light.
 
 ---
 

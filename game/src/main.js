@@ -25,9 +25,13 @@ let frozen = false;
 let elapsed = 0;
 let lastFrame = performance.now();
 
+/** The run so far: the five stages are one sitting, so their scores and stars add up to one total. */
+let tally = { score: 0, stars: 0, words: 0, stages: [], relights: 0 };
+
 /** Start a stage from scratch: a fresh alphabet, an empty tail, the clock set. */
 function beginStage(index, { quiet = false } = {}) {
   stageIndex = Math.max(0, Math.min(STAGES.length - 1, index));
+  if (stageIndex === 0) tally = { score: 0, stars: 0, words: 0, stages: [], relights: 0 };
   run = rules.createRun(stageAt(stageIndex));
   typed = '';
   world.setHue(run.stage.hue);
@@ -68,10 +72,21 @@ function settle() {
   if (rules.isCleared(run)) {
     const starCount = rules.stars(run);
     store.saveStage(run.stage.id, run.score, starCount);
-    phase = 'cleared';
+    tally.score += run.score;
+    tally.stars += starCount;
+    tally.words += run.chain.length;
+    tally.relights += run.relights;
+    tally.stages.push({ id: run.stage.id, name: run.stage.name, score: run.score, stars: starCount });
     comet.flare(1.5);
     audio.clear();
-    hud.showCleared(run, starCount, run.stage.id === STAGES.length);
+    if (run.stage.id === STAGES.length) {
+      store.saveRun(tally.score, tally.stars);
+      phase = 'complete';
+      hud.showRun(tally, run);
+      return;
+    }
+    phase = 'cleared';
+    hud.showCleared(run, starCount);
     return;
   }
   if (rules.isOver(run)) {
@@ -99,7 +114,11 @@ function submit() {
   }
   if (phase === 'cleared') {
     const next = stageIndex + 1;
-    beginStage(next >= STAGES.length ? 0 : next);
+    beginStage(next);
+    return;
+  }
+  if (phase === 'complete') {
+    beginStage(0);
     return;
   }
   if (phase === 'over') {
@@ -234,6 +253,7 @@ const api = {
   comet,
   stages: STAGES,
   get run() { return run; },
+  get tally() { return tally; },
   get phase() { return phase; },
   set phase(value) { phase = value; },
   get typed() { return typed; },

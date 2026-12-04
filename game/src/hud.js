@@ -64,6 +64,7 @@ export function setAlphabet(run) {
     cell.className = run.burned.has(ch) ? 'burned' : (run.required === ch ? 'next' : '');
   }
   el('lettersLeft').textContent = String(lettersLeft(run));
+  el('lettersBurned').textContent = String(run.burned.size);
 }
 
 /** The big letter in the middle of the sky, or "FREE" after a relight. */
@@ -223,7 +224,7 @@ export function showRules(stageIndex = 0) {
 }
 
 /** The stage-cleared sheet: stars, the score, and what is next. */
-export function showCleared(run, starCount, isLast) {
+export function showCleared(run, starCount) {
   const best = store.stageRecord(run.stage.id).best;
   card().innerHTML = `
     <h1>STAGE ${run.stage.id} <em>CLEARED</em></h1>
@@ -234,9 +235,32 @@ export function showCleared(run, starCount, isLast) {
       &nbsp;·&nbsp; LETTERS LEFT ${lettersLeft(run)} &nbsp;·&nbsp; RELIGHTS ${run.relights}</div>
     <h2>Your tail</h2>
     <p>${run.chain.map((c) => c.word.toUpperCase()).join(' → ')}</p>
-    <div id="pressKey">${isLast
-      ? 'YOU KEPT THE LAST LIGHT BURNING · PRESS <b>ENTER</b> TO PLAY AGAIN'
-      : `PRESS <b>ENTER</b> FOR STAGE ${run.stage.id + 1}`}</div>
+    <div id="pressKey">PRESS <b>ENTER</b> FOR STAGE ${run.stage.id + 1} — THE TAIL STARTS AGAIN, THE RUN DOES NOT</div>
+  `;
+  sheet().classList.add('on', 'side');
+}
+
+/**
+ * The run-complete sheet: all five stages were closed in one sitting, so the five scores and stars add
+ * up to one number. It is the only score that compares between players, and it is what the run's last
+ * still shows.
+ */
+export function showRun(tally, run) {
+  const best = store.runRecord().best;
+  const cells = tally.stages.map((s) => `
+    <div><b>${s.id}</b><span>${s.name.toUpperCase()}</span>
+      <i>${s.score.toLocaleString('en-US')} <em>${'★'.repeat(s.stars)}${'☆'.repeat(3 - s.stars)}</em></i></div>`).join('');
+  card().innerHTML = `
+    <h1>THE LAST LIGHT <em>HOLDS</em></h1>
+    <div class="tag">FIVE STAGES · ONE RUN · ${run.stage.name.toUpperCase()} WAS THE LAST</div>
+    <div id="stars">${'★'.repeat(tally.stars)}</div>
+    <div id="scoreLine">RUN TOTAL <b>${tally.score.toLocaleString('en-US')}</b>
+      &nbsp;·&nbsp; BEST RUN ${Math.max(best, tally.score).toLocaleString('en-US')}
+      &nbsp;·&nbsp; ${tally.words} WORDS &nbsp;·&nbsp; ${tally.stars} OF 15 STARS
+      &nbsp;·&nbsp; RELIGHTS ${tally.relights}</div>
+    <h2>The five stages</h2>
+    <div id="stageGrid" class="run">${cells}</div>
+    <div id="pressKey">PRESS <b>ENTER</b> FOR A NEW RUN</div>
   `;
   sheet().classList.add('on', 'side');
 }
