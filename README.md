@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/skyleradi/lastlight/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 [![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/skyleradi/lastlight/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
-LASTLIGHT — a 3D word game where every letter you spell is fuel. Chain five words across five stages before the dark takes the board.
+LASTLIGHT — a 3D word game where every letter you spell is fuel. Chain words across five stages before the dark takes the board.
 
 ## Run it
 
@@ -16,7 +16,15 @@ The game itself is `game/`, plain static files that load in a desktop Chrome wit
 
 ## Playing
 
-Type a word to burn it into the chain. Each stage asks for a new letter: every word you play has to carry it. Longer words buy more light, dead letters cost you a stage, and the solar wind takes a letter off the board every few turns. Five stages, one chain, no second run.
+One alphabet is all the fuel there is. The first word is free; after that every word must open with
+the last letter of the word before it. Every letter you spell burns to ash for good — except the last,
+which stays lit to carry the chain. Each stage sets a floor: three letters, then four, then five.
+
+The solar wind never stops. A word buys its stage's seconds back, and a long word buys more. When no
+word can start on the letter you ended with, the comet relights: you may start anywhere, three
+letters come back out of the ash, and the clock pays eight seconds — four more for each relight
+already spent. A streak of words no shorter than the last multiplies the score, stars come from the
+letters still unburned when a stage closes, and each stage keeps its best.
 
 ---
 
