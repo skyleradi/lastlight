@@ -81,13 +81,14 @@ export function applyShot(api, name) {
   }
 
   if (base === 'rules') {
-    // Clear the first stage for real, so the stage grid shows a record the game actually wrote.
+    // Clear the first stage for real, so the stage grid shows a record the game actually wrote; then
+    // open the card full width, at a size a judge can still read once the still is shrunk.
     api.beginStage(0, { quiet: true });
     seed(api, ['but', 'type', 'end', 'did', 'dog']);
     api.beginStage(2, { quiet: true });
     seed(api, ['free', 'even', 'night']);
     api.phase = 'rules';
-    hud.showRules(2);
+    hud.showRules(2, { big: true });
     hud.caption('HOW TO PLAY · THE TWIST · THE CONTROLS', 'FIVE STAGES, EACH PAYING MORE — YOUR RECORD SITS UNDER EACH ONE');
     return;
   }

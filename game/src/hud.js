@@ -189,7 +189,7 @@ export function hideSheet() {
 }
 
 /** The how-to-play sheet: the rules, the twist, the controls and the five stages, all on one screen. */
-export function showRules(stageIndex = 0) {
+export function showRules(stageIndex = 0, { big = false } = {}) {
   const records = store.allRecords();
   card().innerHTML = `
     <h1>LAST<em>LIGHT</em></h1>
@@ -222,18 +222,22 @@ export function showRules(stageIndex = 0) {
       <span><kbd>Esc</kbd> menu</span>
     </div>
 
-    <h2>Five stages</h2>
+    ${big ? '' : `<h2>Five stages</h2>
     <div id="stageGrid">${STAGES.map((s, i) => {
       const rec = records[s.id];
       return `<div class="${i === stageIndex ? 'now' : ''}"><b>${i + 1}</b><span>${s.name.toUpperCase()}</span>
         <i>${s.goal} words · ${s.minLen}+ letters</i>
         <i>${rec ? `${'★'.repeat(rec.stars)} ${rec.best}` : 'not played yet'}</i></div>`;
     }).join('')}</div>
-    <p class="stageline"><span>Each stage pays more, and a word buys seconds back: ${STAGES[0].bonus} plus one for every letter past the floor.</span></p>
+    <p class="stageline"><span>Each stage pays more, and a word buys seconds back: ${STAGES[0].bonus} plus one for every letter past the floor.</span></p>`}
 
     <div id="pressKey">PRESS <b>ENTER</b> TO LIGHT THE FIRST WORD</div>
   `;
-  sheet().classList.add('on', 'side');
+  // `big` is the how-to-play still: the same card full width and at a readable size, instead of the
+  // 47vw side panel whose 11.5px rule lines go to a blur the moment a judge's still is shrunk.
+  card().classList.toggle('big', big);
+  sheet().classList.add('on');
+  sheet().classList.toggle('side', !big);
 }
 
 /** The stage-cleared sheet: stars, the score, and what is next. */

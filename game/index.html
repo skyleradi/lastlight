@@ -93,6 +93,19 @@
     background: radial-gradient(ellipse at 50% 40%, rgba(6,10,22,0.72), rgba(3,5,12,0.93)); }
   #sheet.on { display: flex; }
   /* a sheet that shares the frame with the comet instead of covering it */
+  /* The how-to-play still: full width and larger type, so the rule lines stay readable after the
+     still is shrunk. The side panel below stays the in-game sheet the player meets on Esc. */
+  #card.big { width: min(1000px, 95vw); max-height: 97vh; padding: 20px 34px 18px; }
+  #card.big h1 { font-size: 40px; }
+  #card.big .tag { font-size: 12.5px; margin-top: 4px; }
+  #card.big h2 { font-size: 13px; margin: 13px 0 6px; }
+  #card.big p { font-size: 15.5px; line-height: 1.45; }
+  #card.big .rulegrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; }
+  #card.big .rulegrid b { font-size: 11px; }
+  #card.big .rulegrid span { font-size: 13.5px; line-height: 1.38; }
+  #card.big .keyrow { font-size: 12.5px; }
+  #card.big #pressKey { margin-top: 14px; font-size: 12px; }
+
   #sheet.side { justify-content: flex-end; align-items: center; padding: 0 clamp(18px, 3vw, 46px);
     background: linear-gradient(94deg, rgba(3,5,12,0.02) 0%, rgba(3,5,12,0.2) 36%,
       rgba(3,5,12,0.84) 58%, rgba(3,5,12,0.95) 100%); }
