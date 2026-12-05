@@ -266,14 +266,12 @@ export function showRun(tally, run) {
   card().innerHTML = `
     <h1>THE LAST LIGHT <em>HOLDS</em></h1>
     <div class="tag">FIVE STAGES · ONE RUN · ${run.stage.name.toUpperCase()} WAS THE LAST</div>
+    <div id="runTotal"><i>RUN TOTAL</i><b>${tally.score.toLocaleString('en-US')}</b>
+      <em>BEST RUN ${Math.max(best, tally.score).toLocaleString('en-US')}</em></div>
     <div id="stars">${'★'.repeat(tally.stars)}</div>
-    <div id="scoreLine">RUN TOTAL <b>${tally.score.toLocaleString('en-US')}</b>
-      &nbsp;·&nbsp; BEST RUN ${Math.max(best, tally.score).toLocaleString('en-US')}
-      &nbsp;·&nbsp; ${tally.words} WORDS &nbsp;·&nbsp; ${tally.stars} OF 15 STARS
-      &nbsp;·&nbsp; RELIGHTS ${tally.relights}</div>
-    <h2>The five stages</h2>
     <div id="stageGrid" class="run">${cells}</div>
-    <div id="pressKey">PRESS <b>ENTER</b> FOR A NEW RUN</div>
+    <div id="pressKey">${tally.words} WORDS · ${tally.stars} OF 15 STARS · ${tally.relights} RELIGHTS
+      &nbsp;·&nbsp; PRESS <b>ENTER</b> FOR A NEW RUN</div>
   `;
   sheet().classList.add('on', 'side');
 }

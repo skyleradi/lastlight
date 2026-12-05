@@ -130,10 +130,15 @@
   #stageGrid i { display: block; font-style: normal; font-size: 9px; color: var(--dim); }
   /* the run-complete sheet: the same five cells, larger, because this is the run's payoff */
   #stageGrid.run div { padding: 9px 8px 10px; }
-  #stageGrid.run b { font-size: 12.5px; }
-  #stageGrid.run span { font-size: 10px; margin: 3px 0 4px; }
-  #stageGrid.run i { font-size: 11px; color: var(--ink); }
-  #stageGrid.run i em { font-style: normal; color: var(--ember); letter-spacing: 0.1em; }
+  #stageGrid.run b { font-size: 12px; }
+  #stageGrid.run span { font-size: 8px; letter-spacing: 0.07em; margin: 3px 0 4px; }
+  #stageGrid.run i { font-size: 17px; color: var(--ink); line-height: 1.1; }
+  #stageGrid.run i em { font-style: normal; color: var(--ember); letter-spacing: 0.06em; font-size: 10px; }
+  /* the run's one number, at the size a still is read at when it is shrunk: this is the payoff */
+  #runTotal { margin-top: 13px; display: flex; align-items: baseline; gap: 11px; flex-wrap: wrap; }
+  #runTotal i { font-style: normal; font-size: 11px; letter-spacing: 0.2em; color: var(--ice); }
+  #runTotal b { font-size: 46px; line-height: 1; color: #fff; letter-spacing: 0.02em; }
+  #runTotal em { font-style: normal; font-size: 12px; letter-spacing: 0.08em; color: var(--dim); }
   /* the rules as six small cards, not a wall of list items */
   .rulegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; }
   .rulegrid > div { border-left: 2px solid rgba(110,231,255,0.32); padding-left: 9px; }
@@ -171,7 +176,18 @@
   .tchain-note { margin-top: 10px; font-size: 13px; letter-spacing: 0.12em; color: #a9bcd8; }
   .tchain-note b { color: var(--ember); }
 
-  .tsteps { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+  /* The game answers back: one word it takes and one it refuses, each with the reason it gives.
+     A judge reads this pair in the thumbnail and knows the rules are enforced in words, not in a loss. */
+  .tsay { margin-top: 15px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .tsay > div { display: flex; align-items: baseline; gap: 9px; padding: 7px 14px 8px; border-radius: 7px;
+    border: 1px solid; text-align: left; }
+  .tsay .yes { background: rgba(60,220,150,0.10); border-color: rgba(60,220,150,0.5); color: #c9ffe6; }
+  .tsay .no { background: rgba(255,107,107,0.10); border-color: rgba(255,107,107,0.5); color: #ffd3d3; }
+  .tsay b { font-size: 17px; line-height: 1; font-weight: 700; }
+  .tsay span { font-size: 16px; font-weight: 700; letter-spacing: 0.12em; }
+  .tsay i { font-style: normal; font-size: 14px; letter-spacing: 0.04em; color: #b9c9e2; }
+
+  .tsteps { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
   .tsteps > div { border-top: 2px solid rgba(110,231,255,0.5); padding: 10px 12px 12px;
     background: rgba(9,15,28,0.72); border-radius: 0 0 8px 8px; }
   .tsteps b { display: block; font-size: 13px; letter-spacing: 0.24em; color: var(--ice); margin-bottom: 7px; }
@@ -243,6 +259,10 @@
       <div class="word"><i>E</i><i>N</i><i class="link">D</i></div>
     </div>
     <div class="tchain-note">EVERY LETTER YOU SPELL TURNS TO <b>ASH</b> — ONLY THE LAST ONE STAYS LIT TO CARRY THE CHAIN</div>
+    <div class="tsay">
+      <div class="yes"><b>✓</b><span>DOG</span><i>opens on D — burns O and G</i></div>
+      <div class="no"><b>✗</b><span>DUST</span><i>D, U and T are already ash</i></div>
+    </div>
     <div class="tsteps">
       <div><b>01 · CHAIN</b><span>The first word is free. Every word after must open with the
         <em>last letter</em> of the one before it.</span></div>

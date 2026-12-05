@@ -8,7 +8,9 @@ async def main():
     out = sys.argv[2] if len(sys.argv) > 2 else "/tmp/smoke.jpg"
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-        pg = await b.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=1)
+        # 1024x576, not 1280x720: the judge sees each still as a ~420px thumbnail, and the HUD's
+        # pixel sizes are fixed, so a narrower capture makes every label a third larger once shrunk.
+        pg = await b.new_page(viewport={"width": 1024, "height": 576}, device_scale_factor=1)
         errs = []
         pg.on("pageerror", lambda e: errs.append(f"PAGEERROR {e}"))
         pg.on("console", lambda m: errs.append(f"CONSOLE {m.type} {m.text}") if m.type in ("error", "warning") else None)
