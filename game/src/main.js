@@ -58,7 +58,7 @@ function lightWord(word) {
   if (rules.isDeadEnd(run)) {
     const price = rules.relight(run);
     const back = price.back.map((ch) => ch.toUpperCase()).join(' ');
-    note += ` · DEAD LETTER — RELIT ${back || 'NONE'}, ${price.cost}s BURNED`;
+    note += ` · DEAD LETTER — ${back || 'NO'} LETTER${back && back.split(' ').length === 1 ? '' : 'S'} BACK FROM THE ASH, ${price.cost}s BURNED`;
     audio.burn();
   }
   typed = '';

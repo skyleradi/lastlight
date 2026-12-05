@@ -94,14 +94,36 @@ export function applyShot(api, name) {
 
   if (base === 'cover' || base === 'play') {
     // An early round, three words in: the chain rule, the fuel and the next letter all on screen at
-    // once, with room to read them when the judge sees this shrunk.
+    // once, with room to read them when the judge sees this shrunk. The chain grows (but, type, even)
+    // so the streak is a live multiplier and not the empty dash a first run shows.
     api.beginStage(0);
-    seed(api, ['but', 'type', 'end']);
-    api.typed = 'dog';
+    seed(api, ['but', 'type', 'even']);
+    api.typed = 'note';
     hud.renderRun(api.run, api.typed);
     const lastGain = api.run.chain[api.run.chain.length - 1].gain;
     hud.caption(`WORD LIT · +${lastGain} · ${rules.lettersLeft(api.run)} LETTERS LEFT`,
       `NEXT WORD OPENS WITH ${(api.run.required || 'ANY').toUpperCase()} · EVERY LETTER YOU SPELL IS ASH`);
+    return;
+  }
+
+  if (base === 'relight') {
+    // The twist's answer, and the rule no other entry in the field has: a word ends on a letter
+    // nothing left can follow, so the comet relights instead of ending the run — three letters come
+    // back out of the ash and the clock pays for the rescue. Played through the rules, so what the
+    // frame shows is the game's own relight and its own price.
+    api.beginStage(4);
+    for (let guard = 0; guard < 60 && !api.run.relights && api.phase === 'play'; guard += 1) {
+      const word = hungryWord(api.run);
+      if (!word) break;
+      const result = api.lightWord(word);
+      if (!result.ok) break;
+    }
+    if (!api.run.relights) throw new Error('the relight stage never reached a dead letter');
+    api.run.time = 14;
+    api.typed = '';
+    hud.renderRun(api.run, api.typed);
+    hud.caption('A DEAD LETTER IS NOT THE END — THE COMET RELIGHTS',
+      'THREE LETTERS COME BACK · THE CLOCK PAYS 8s, FOUR MORE FOR EACH RELIGHT AFTER IT');
     return;
   }
 
